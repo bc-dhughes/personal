@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Projects | bc-dhughes</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 1.25rem auto;
+            font-size: 1.05rem;
+        }
+
+        .top-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 1rem;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .card-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            background-color: rgba(56, 189, 248, 0.1);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            width: fit-content;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            text-align: center;
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        /* Placeholder styling for upcoming projects */
+        .card.coming-soon {
+            border-style: dashed;
+            opacity: 0.7;
+        }
+
+        .card.coming-soon:hover {
+            transform: none;
+            border-color: var(--border);
+        }
+
+        .btn.disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Personal Projects</h1>
+        <p>A hub for interactive guides, web tools, and coding experiments built by bc-dhughes.</p>
+        <div class="top-links">
+            <a href="https://github.com/bc-dhughes" target="_blank" rel="noopener noreferrer" class="nav-pill">
+                GitHub Profile
+            </a>
+            <a href="https://bc-dhughes.github.io/Swimming/" target="_blank" rel="noopener noreferrer" class="nav-pill">
+                Swim Team Site &rarr;
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="section-title">Featured Projects</div>
+        
+        <div class="project-grid">
+            <!-- Project 1: Stream Deck Neo -->
+            <div class="card">
+                <div>
+                    <span class="card-tag">Interactive Guide</span>
+                    <h2>Stream Deck Neo Guide</h2>
+                    <p>An interactive reference and setup guide for the Elgato Stream Deck Neo.</p>
+                </div>
+                <!-- Note: Assumes 'neo' is a separate repository with an index.html file -->
+                <a href="https://bc-dhughes.github.io/neo/" class="btn">Launch Project</a>
+            </div>
+
+            <!-- Template for Future Project (Copy & Paste this block to add more) -->
+            <div class="card coming-soon">
+                <div>
+                    <span class="card-tag">In Progress</span>
+                    <h2>Next Project</h2>
+                    <p>Placeholder card for upcoming web tools and interactive HTML pages.</p>
+                </div>
+                <span class="btn disabled">Coming Soon</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 bc-dhughes &bull; Hosted on GitHub Pages
+    </footer>
+
+</body>
+</html>
