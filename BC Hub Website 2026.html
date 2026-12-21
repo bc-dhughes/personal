@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BC Hub</title>
+  <!-- Inline SVG Green Circle with Italic Calligraphic "C" Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32' cy='18' r='46' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2343b978'/%3E%3Cstop offset='58%25' stop-color='%232e8b57'/%3E%3Cstop offset='100%25' stop-color='%2316482c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)' stroke='%236ee7a0' stroke-width='2' stroke-opacity='0.45'/%3E%3Ctext x='31' y='45' text-anchor='middle' font-family='Georgia, Times New Roman, serif' font-style='italic' font-weight='700' font-size='40' fill='%23ffffff'%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #2e8b57;
+      --accent-rgb: 46, 139, 87;
+      --accent-bright: #43b978;
+      --accent-deep: #184e30;
+      --bg-base: #04060b;
+      --surface: rgba(11, 16, 24, 0.78);
+      --surface-solid: #0c121c;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-display: 'Pacifico', cursive;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Animated Galaxy Background */
+    #galaxy-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(var(--accent-rgb), 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 88% 85%, rgba(var(--accent-rgb), 0.10), transparent 70%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(3, 5, 10, 0.78) 100%);
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+
+    /* Glass Panels */
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 18px 40px -16px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .panel-glow {
+      border-color: rgba(var(--accent-rgb), 0.44);
+      box-shadow:
+        0 0 28px -8px rgba(var(--accent-rgb), 0.38),
+        0 20px 44px -16px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    }
+
+    /* Tactile Rounded Buttons */
+    .hw-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 13px;
+      background: linear-gradient(165deg, rgba(32, 41, 56, 0.94), rgba(12, 17, 25, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .hw-btn:hover {
+      transform: translateY(-1px);
+      color: #ffffff;
+      border-color: rgba(var(--accent-rgb), 0.68);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.65),
+        0 0 18px -2px rgba(var(--accent-rgb), 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .hw-btn:active { transform: translateY(1px) scale(0.985); }
+
+    .hw-btn.active {
+      color: #ffffff;
+      background: linear-gradient(165deg, rgba(var(--accent-rgb), 0.36), rgba(12, 20, 18, 0.98));
+      border-color: rgba(var(--accent-rgb), 0.9);
+      box-shadow:
+        0 0 22px -2px rgba(var(--accent-rgb), 0.6),
+        0 7px 16px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.26);
+    }
+
+    .hw-btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; gap: 6px; }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(145deg, var(--accent-bright), var(--accent));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      box-shadow:
+        0 0 20px -4px rgba(var(--accent-rgb), 0.72),
+        0 5px 12px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px -2px rgba(var(--accent-rgb), 0.85), 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+    .btn-accent:active { transform: translateY(1px); }
+
+    .btn-danger { border-color: rgba(225, 29, 72, 0.45); color: #fda4af; }
+    .btn-danger:hover {
+      border-color: rgba(225, 29, 72, 0.9);
+      color: #ffffff;
+      box-shadow: 0 0 16px -3px rgba(225, 29, 72, 0.55);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.44);
+      color: var(--accent-bright);
+    }
+
+    .badge-muted {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px 2px rgba(var(--accent-rgb), 0.9);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Header */
+    .topbar {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      box-shadow: 0 0 20px -3px rgba(var(--accent-rgb), 0.85);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-utils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Views */
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.24s ease;
+    }
+    .view-section.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    .clock-panel {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .date-heading { font-size: 20px; font-weight: 700; margin: 8px 0 4px; color: #ffffff; }
+    .week-range-text { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+    .live-clock {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 22px -10px rgba(var(--accent-rgb), 0.75);
+    }
+
+    .messages-panel {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Full Screen Daily Message Overlay */
+    .message-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .message-overlay.open { display: flex; }
+
+    .message-overlay-card {
+      width: 100%;
+      min-height: 50vh;
+      max-height: 82vh;
+      border-radius: 20px;
+      padding: clamp(20px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .message-overlay-text {
+      width: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .message-overlay-controls {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: rgba(10, 14, 22, 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.5);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 20px -6px rgba(var(--accent-rgb), 0.6);
+      max-width: calc(100vw - 24px);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-bright);
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background: rgba(6, 10, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: rgba(var(--accent-rgb), 0.85);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+    }
+    .field-textarea { resize: vertical; line-height: 1.5; }
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Presentation Stage */
+    .stage-wrapper { display: flex; justify-content: center; width: 100%; }
+    .presentation-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1340px;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #070b12;
+    }
+    .presentation-stage:fullscreen {
+      max-width: none;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      background: #000000;
+    }
+    .presentation-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .stage-toolbar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+    .presentation-stage:fullscreen .stage-toolbar { opacity: 0; transition: opacity 0.22s ease; }
+    .presentation-stage:fullscreen:hover .stage-toolbar { opacity: 1; }
+
+    .demo-stage {
+      width: 100%;
+      height: 100%;
+      padding: clamp(20px, 4vw, 52px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      background: radial-gradient(circle at 82% 20%, rgba(var(--accent-rgb), 0.28), rgba(7, 11, 18, 0.96) 65%);
+    }
+    .demo-title {
+      font-size: clamp(26px, 4.2vw, 56px);
+      font-weight: 800;
+      line-height: 1.08;
+      margin: 8px 0 12px;
+      color: #ffffff;
+      letter-spacing: -0.025em;
+    }
+    .demo-body {
+      font-size: clamp(14px, 1.5vw, 19px);
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0;
+    }
+    .demo-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* BC Hub Images & Videos Carousel */
+    .carousel-section {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      min-height: 240px;
+      max-height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb), 0.18), rgba(5, 9, 16, 0.96) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-stage:fullscreen {
+      aspect-ratio: auto;
+      max-height: none;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      background: #000000;
+    }
+    .carousel-stage img, .carousel-stage video, .carousel-stage iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border: 0;
+      display: block;
+    }
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(8, 12, 20, 0.72);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .carousel-nav-btn:hover {
+      background: rgba(var(--accent-rgb), 0.65);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+    .carousel-prev { left: 12px; }
+    .carousel-next { right: 12px; }
+
+    .carousel-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .carousel-caption span {
+      background: rgba(6, 10, 16, 0.78);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .carousel-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      padding: 0;
+    }
+    .carousel-dot.active {
+      background: var(--accent-bright);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+
+    /* Widgets Section */
+    .widgets-section { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .widgets-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .widget-card {
+      grid-column: span 6;
+      background: rgba(7, 11, 18, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .widget-card.span-full { grid-column: span 12; }
+    .widget-header {
+      padding: 10px 14px;
+      background: rgba(16, 23, 35, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .widget-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .widget-body { padding: 14px; flex: 1; }
+    .widget-body.no-pad { padding: 0; }
+    .widget-iframe { width: 100%; border: 0; display: block; background: #121212; }
+    .dark-calendar-iframe {
+      filter: invert(0.92) hue-rotate(180deg) contrast(0.95);
+      background: #121212;
+    }
+    .widget-note-text { white-space: pre-wrap; font-size: 13px; line-height: 1.6; color: #cbd5e1; margin: 0; }
+    .suppressed-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    /* Section Bars & Grids */
+    .section-bar {
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .section-title { margin: 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; }
+    .section-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(var(--accent-rgb), 0.72);
+      box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.85), 0 0 24px -6px rgba(var(--accent-rgb), 0.48);
+    }
+    .card-preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      background: radial-gradient(circle at 75% 22%, rgba(var(--accent-rgb), 0.28), rgba(9, 13, 21, 0.96) 72%);
+      overflow: hidden;
+    }
+    .card-preview-hover {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .card-preview:hover .card-preview-hover { opacity: 1; }
+    .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Classroom Banner Cards */
+    .class-banner {
+      height: 148px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+    .class-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5, 9, 16, 0.88) 0%, rgba(5, 9, 16, 0.22) 100%);
+    }
+    .class-banner > div { position: relative; z-index: 1; }
+
+    /* Resource Cards */
+    .resource-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .resource-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      background: rgba(var(--accent-rgb), 0.2);
+      border: 1px solid rgba(var(--accent-rgb), 0.5);
+      color: var(--accent-bright);
+    }
+
+    /* Quick Links Footer (Bottom of every page) */
+    .quick-footer {
+      margin-top: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .quick-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-footer-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 6, 12, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-box.wide { max-width: 1020px; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    .modal-sub { margin: 3px 0 0; font-size: 12px; color: var(--text-muted); }
+    .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 6px; }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.selected { border-color: #ffffff; box-shadow: 0 0 12px 2px currentColor; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .preset-btn { height: 38px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer; }
+
+    .media-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(12, 18, 28, 0.96);
+      border: 1px solid rgba(var(--accent-rgb), 0.7);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75), 0 0 18px -4px rgba(var(--accent-rgb), 0.65);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .widget-card { grid-column: span 12; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 10px 10px 26px; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .live-clock { font-size: 22px; }
+      .hw-btn, .btn-accent { padding: 8px 11px; font-size: 12px; }
+      .carousel-stage { aspect-ratio: 16 / 10; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Persistent Top Header -->
+    <header class="panel topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="bcLogoGrad" cx="32" cy="18" r="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#43b978" />
+              <stop offset="58%" stop-color="#2e8b57" />
+              <stop offset="100%" stop-color="#16482c" />
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#bcLogoGrad)" stroke="rgba(110,231,160,0.5)" stroke-width="2" />
+          <text x="31" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="40" fill="#ffffff">C</text>
+        </svg>
+        <div>
+          <div class="brand-title">
+            <span>BC Hub</span>
+            <span class="pulse-dot" title="Online"></span>
+          </div>
+          <div class="brand-sub">Mr Hughes • Room S181</div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs (+ Add New Week right between Current Week and Past Weeks) -->
+      <nav class="nav-tabs" aria-label="Main Tabs">
+        <a href="#main" data-route="main" class="hw-btn nav-link active">Current Week</a>
+        <button type="button" id="open-add-week-btn" class="btn-accent">+ Add New Week</button>
+        <a href="#archive" data-route="archive" class="hw-btn nav-link">
+          <span>Past Weeks</span>
+          <span class="badge-muted" id="archive-count-badge">0</span>
+        </a>
+        <a href="#classrooms" data-route="classrooms" class="hw-btn nav-link">Google Classrooms</a>
+        <a href="#resources" data-route="resources" class="hw-btn nav-link">Resources</a>
+      </nav>
+
+      <!-- Utility Buttons -->
+      <div class="topbar-utils">
+        <button type="button" id="open-sync-btn" class="hw-btn hw-btn-sm">Sync / JSON</button>
+        <button type="button" id="open-theme-btn" class="hw-btn hw-btn-sm">
+          <span style="width:12px; height:12px; border-radius:50%; background:var(--accent); border:1px solid rgba(255,255,255,0.5); box-shadow:0 0 8px var(--accent);"></span>
+          <span>Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 1: CURRENT WEEK (#main)                            -->
+    <!-- ======================================================= -->
+    <main id="view-main" class="view-section active">
+      <!-- Top Info Strip: Date/Clock + Daily Messages -->
+      <section class="info-grid">
+        <div class="panel clock-panel">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="badge" id="current-sem-badge">Semester 1 · Week 18</span>
+              <span class="week-range-text" id="current-range-text">Mon, Dec 21, 2026 thru Fri, Dec 25, 2026</span>
+            </div>
+            <h1 class="date-heading" id="live-date">Monday, December 21, 2026</h1>
+            <div class="week-range-text">Click the stage or Go Fullscreen to display. Canva edits sync automatically.</div>
+          </div>
+          <div class="live-clock" id="live-clock">--:--:-- --</div>
+        </div>
+
+        <div class="panel messages-panel">
+          <div class="panel-label-row">
+            <span class="panel-label">Daily Messages &amp; Announcements</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="msg-saved" style="font-family:var(--font-mono); font-size:11px; color:var(--accent-bright); opacity:0; transition:opacity 0.25s;">Saved ✓</span>
+              <button type="button" id="open-msg-style-btn" class="hw-btn hw-btn-sm">Edit Style</button>
+              <button type="button" id="open-msg-fs-btn" class="btn-accent" style="padding:6px 11px; font-size:12px;">Full Screen</button>
+            </div>
+          </div>
+          <textarea id="daily-messages" class="field-textarea" rows="3" placeholder="Type daily announcements, bell work, or homework reminders here..."></textarea>
+          <div class="panel-label-row" style="font-size:11px; color:var(--text-muted);">
+            <span>Auto-saved &amp; included in data.json</span>
+            <button type="button" id="clear-msg-btn" style="background:none; border:none; color:var(--text-muted); cursor:pointer; text-decoration:underline; font-size:11px;">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16:9 Canva Presentation Stage -->
+      <section class="stage-wrapper">
+        <div id="presentation-stage" class="panel panel-glow presentation-stage">
+          <iframe id="main-canva-iframe" class="hidden" allow="fullscreen" allowfullscreen loading="lazy" title="Current Week Canva Presentation"></iframe>
+
+          <div id="demo-stage" class="demo-stage" title="Click to enter fullscreen">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="badge"><span class="pulse-dot"></span>1920×1080 LIVE STAGE</span>
+              <span class="badge badge-muted" id="demo-badge">Slide 1 of 5 · Monday</span>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:13px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent-bright);" id="demo-subtitle">Semester 1 · Week 18</div>
+              <h2 class="demo-title" id="demo-title">Monday Agenda &amp; Bell Work</h2>
+              <p class="demo-body" id="demo-body">Paste your live Canva embed or share link using "Edit Link" or "+ Add New Week". All updates you make in Canva sync automatically here.</p>
+            </div>
+            <div class="demo-footer">
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="demo-prev" class="hw-btn hw-btn-sm">← Prev Day</button>
+                <button type="button" id="demo-next" class="hw-btn hw-btn-sm">Next Day →</button>
+              </div>
+              <span class="week-range-text">Click stage area or Go Fullscreen for display mode</span>
+            </div>
+          </div>
+
+          <div class="stage-toolbar">
+            <button type="button" id="edit-current-week-btn" class="hw-btn hw-btn-sm">Edit Link</button>
+            <button type="button" id="go-fullscreen-btn" class="btn-accent" style="padding:7px 13px; font-size:12px;">Go Fullscreen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BC Hub Images & Videos Carousel (Below Canva, Above Widgets) -->
+      <section class="panel carousel-section">
+        <div class="panel-label-row" style="flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0; font-size:17px; font-weight:700; color:#fff;">BC Hub Images &amp; Videos</h2>
+            <p class="section-sub" style="margin-top:2px;">Media showcase synced with your Google Drive folder.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://drive.google.com/drive/folders/1Erwo8cakv47HOG5yh2Xhi98u5ygEjI4N?usp=sharing" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Open Drive Folder ↗</a>
+            <button type="button" id="carousel-autoplay-btn" class="hw-btn hw-btn-sm">Pause</button>
+            <button type="button" id="open-media-btn" class="hw-btn hw-btn-sm">Manage Media</button>
+            <button type="button" id="carousel-fs-btn" class="btn-accent" style="padding:6px 12px; font-size:12px;">Full Screen</button>
+          </div>
+        </div>
+
+        <div id="carousel-stage" class="carousel-stage">
+          <div id="carousel-media-container" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+          <button type="button" id="carousel-prev-btn" class="carousel-nav-btn carousel-prev" aria-label="Previous slide">‹</button>
+          <button type="button" id="carousel-next-btn" class="carousel-nav-btn carousel-next" aria-label="Next slide">›</button>
+          <div class="carousel-caption">
+            <span id="carousel-title-badge">BC Hub Images</span>
+            <span id="carousel-index-badge">1 / 1</span>
+          </div>
+        </div>
+
+        <div id="carousel-dots" class="carousel-dots"></div>
+      </section>
+
+      <!-- Bottom Widgets Section -->
+      <section class="panel widgets-section">
+        <div class="panel-label-row" style="flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0; font-size:17px; font-weight:700; color:#fff;">Dashboard Widgets</h2>
+            <p class="section-sub" style="margin-top:2px;">Dark-mode Google Calendar, Quote of the Day, Progress, and custom embeds.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="toggle-all-widgets-btn" class="hw-btn hw-btn-sm">Suppress Widgets</button>
+            <button type="button" id="open-add-widget-btn" class="btn-accent" style="padding:7px 13px; font-size:12px;">+ Add Widget</button>
+          </div>
+        </div>
+
+        <div id="widgets-content">
+          <div id="widgets-grid" class="widgets-grid"></div>
+          <div id="suppressed-widgets-bar" class="suppressed-bar hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 2: PAST WEEKS (#archive)                           -->
+    <!-- ======================================================= -->
+    <main id="view-archive" class="view-section">
+      <section class="panel section-bar">
+        <div>
+          <h1 class="section-title">Past Weeks Archive</h1>
+          <p class="section-sub">Auto-populated when adding a new week. Use <strong>Edit Link</strong> on any card to add or fix a Canva link.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="hw-btn hw-btn-sm sem-filter active" data-sem="all">All</button>
+          <button type="button" class="hw-btn hw-btn-sm sem-filter" data-sem="Semester 1">Semester 1</button>
+          <button type="button" class="hw-btn hw-btn-sm sem-filter" data-sem="Semester 2">Semester 2</button>
+          <button type="button" id="open-add-past-week-btn" class="btn-accent" style="padding:7px 13px; font-size:12px;">+ Add Past Week</button>
+        </div>
+      </section>
+
+      <section id="archive-grid" class="cards-grid"></section>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 3: GOOGLE CLASSROOMS (#classrooms)                 -->
+    <!-- ======================================================= -->
+    <main id="view-classrooms" class="view-section">
+      <section class="panel section-bar">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <h1 class="section-title">Google Classrooms</h1>
+            <span class="badge" id="school-year-badge">2026–2027</span>
+          </div>
+          <p class="section-sub">Click any banner to open in Google Classroom. Uploaded images save inside your JSON sync.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="open-add-class-btn" class="btn-accent">+ Add Class</button>
+          <button type="button" id="open-archive-year-btn" class="hw-btn hw-btn-sm">Archive Year &amp; Start New</button>
+        </div>
+      </section>
+
+      <section id="classrooms-grid" class="cards-grid"></section>
+
+      <section id="archived-years-panel" class="panel hidden" style="padding:18px 20px;">
+        <button type="button" id="toggle-archived-years" style="width:100%; background:none; border:none; color:#fff; display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:0;">
+          <span style="font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px;">
+            Archived School Years
+            <span class="badge-muted" id="archived-years-count">0</span>
+          </span>
+          <span id="archived-years-chevron" style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">Show ▼</span>
+        </button>
+        <div id="archived-years-list" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:14px;"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 4: RESOURCES (#resources)                          -->
+    <!-- ======================================================= -->
+    <main id="view-resources" class="view-section">
+      <section class="panel section-bar">
+        <div>
+          <h1 class="section-title">Resources</h1>
+          <p class="section-sub">Quick access to spreadsheets, track hub, and shared Google Drive folders.</p>
+        </div>
+        <button type="button" id="open-add-resource-btn" class="btn-accent">+ Add Resource</button>
+      </section>
+
+      <section id="resources-grid" class="cards-grid"></section>
+    </main>
+
+    <!-- Quick Links Footer (Shown at the bottom of EVERY page) -->
+    <footer class="panel quick-footer" aria-label="Quick Links Footer">
+      <div class="quick-footer-links">
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-right:4px;">Quick Links</span>
+        <a href="https://bc-dhughes.github.io/personal/" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Personal ↗</a>
+        <a href="https://bc-dhughes.github.io/Swimming" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Swimming ↗</a>
+        <a href="https://bc-dhughes.github.io/Swimming/Relays26" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Relays26 ↗</a>
+      </div>
+      <div class="quick-footer-meta">BC Hub • Mr Hughes • Room S181 • <span id="sync-status-label">Local Storage</span></div>
+    </footer>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- FULL SCREEN DAILY MESSAGE OVERLAY                       -->
+  <!-- ======================================================= -->
+  <div id="msg-overlay" class="message-overlay" role="dialog" aria-modal="true" aria-label="Full Screen Message">
+    <div id="msg-overlay-card" class="message-overlay-card">
+      <p id="msg-overlay-text" class="message-overlay-text"></p>
+    </div>
+    <div class="message-overlay-controls">
+      <div class="slider-group">
+        <label for="overlay-opacity-slider">Transparency</label>
+        <input type="range" id="overlay-opacity-slider" min="0" max="100" value="65" />
+        <span id="overlay-opacity-val">65%</span>
+      </div>
+      <button type="button" id="overlay-edit-style-btn" class="hw-btn hw-btn-sm">Edit Style</button>
+      <button type="button" id="close-msg-overlay-btn" class="btn-accent" style="padding:6px 13px; font-size:12px;">Exit Full Screen</button>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: EDIT MESSAGE STYLE                               -->
+  <!-- ======================================================= -->
+  <div id="msg-style-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Edit Message Style</h3>
+          <p class="modal-sub">Customize typography and background for Full Screen announcements.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="msg-style-modal">✕</button>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label" for="style-font">Font Type</label>
+          <select id="style-font" class="field-select">
+            <option value="'Inter', system-ui, sans-serif">Sans (Inter)</option>
+            <option value="'Playfair Display', Georgia, serif">Serif (Playfair)</option>
+            <option value="'JetBrains Mono', monospace">Mono (JetBrains)</option>
+            <option value="'Pacifico', cursive">Display (Script)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="style-size">Font Size (px)</label>
+          <input type="number" id="style-size" class="field-input" min="18" max="120" value="44" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label" for="style-color">Font Color</label>
+          <input type="color" id="style-color" value="#ffffff" style="width:100%; height:40px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:transparent; cursor:pointer;" />
+        </div>
+        <div>
+          <label class="field-label" for="style-bg">Background Color</label>
+          <input type="color" id="style-bg" value="#4b5563" style="width:100%; height:40px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:transparent; cursor:pointer;" />
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-label-row">
+          <label class="field-label" for="style-opacity" style="margin:0;">Background Transparency</label>
+          <span id="style-opacity-val" style="font-family:var(--font-mono); font-size:11px; color:var(--accent-bright);">65%</span>
+        </div>
+        <input type="range" id="style-opacity" min="0" max="100" value="65" style="width:100%; margin-top:8px;" />
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-accent" data-close="msg-style-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: MANAGE CAROUSEL MEDIA                            -->
+  <!-- ======================================================= -->
+  <div id="media-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Manage Carousel Media</h3>
+          <p class="modal-sub">Add Google Drive image/video share links, direct URLs, or upload local files.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="media-modal">✕</button>
+      </div>
+
+      <form id="media-form" style="display:flex; flex-direction:column; gap:10px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="media-title">Caption / Title</label>
+            <input type="text" id="media-title" class="field-input" placeholder="e.g., Lab Highlights" required />
+          </div>
+          <div>
+            <label class="field-label" for="media-type">Media Type</label>
+            <select id="media-type" class="field-select">
+              <option value="image">Image</option>
+              <option value="video">Video</option>
+              <option value="drive">Google Drive Preview (Auto)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="media-url">URL or Google Drive Share Link</label>
+          <input type="url" id="media-url" class="field-input" placeholder="https://drive.google.com/file/d/.../view or direct URL" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <label class="hw-btn hw-btn-sm" style="cursor:pointer;">
+            <span>Upload Local File</span>
+            <input type="file" id="media-file" accept="image/*,video/*" class="hidden" />
+          </label>
+          <button type="submit" class="btn-accent" style="padding:7px 14px; font-size:12px;">+ Add to Carousel</button>
+        </div>
+      </form>
+
+      <div id="media-list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+
+      <div class="modal-foot">
+        <a href="https://drive.google.com/drive/folders/1Erwo8cakv47HOG5yh2Xhi98u5ygEjI4N?usp=sharing" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Open BC Hub Images Folder ↗</a>
+        <button type="button" class="btn-accent" data-close="media-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: ADD / EDIT RESOURCE                              -->
+  <!-- ======================================================= -->
+  <div id="resource-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="resource-modal-title">Add Resource</h3>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="resource-modal">✕</button>
+      </div>
+      <form id="resource-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="resource-edit-id" value="" />
+        <div>
+          <label class="field-label" for="resource-title">Title</label>
+          <input type="text" id="resource-title" class="field-input" required />
+        </div>
+        <div>
+          <label class="field-label" for="resource-url">URL</label>
+          <input type="url" id="resource-url" class="field-input" required />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="resource-badge">Tag (e.g., SHEET, DRIVE, WEB)</label>
+            <input type="text" id="resource-badge" class="field-input" placeholder="LINK" />
+          </div>
+          <div>
+            <label class="field-label" for="resource-desc">Short Description</label>
+            <input type="text" id="resource-desc" class="field-input" placeholder="Optional note" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="hw-btn hw-btn-sm" data-close="resource-modal">Cancel</button>
+          <button type="submit" class="btn-accent">Save Resource</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: SYNC / JSON                                      -->
+  <!-- ======================================================= -->
+  <div id="sync-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box" style="max-width:660px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Cross-Device Sync / JSON</h3>
+          <p class="modal-sub">Upload <code>data.json</code> to your GitHub repo or Google Drive so every device stays synced.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="sync-modal">✕</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="download-json-btn" class="btn-accent">Download data.json</button>
+        <button type="button" id="copy-json-btn" class="hw-btn hw-btn-sm">Copy JSON</button>
+        <label class="hw-btn hw-btn-sm" style="cursor:pointer;">
+          <span>Upload .json File</span>
+          <input type="file" id="upload-json-file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div>
+        <label class="field-label" for="remote-json-url">Remote JSON URL (optional — auto-loaded before ./data.json)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="url" id="remote-json-url" class="field-input" placeholder="https://raw.githubusercontent.com/.../data.json" />
+          <button type="button" id="save-remote-url-btn" class="hw-btn hw-btn-sm">Save &amp; Load</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="json-textarea">Paste JSON to Import</label>
+        <textarea id="json-textarea" class="field-textarea" rows="8" style="font-family:var(--font-mono); font-size:12px;"></textarea>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="hw-btn hw-btn-sm" id="load-from-textarea-btn">Import Pasted JSON</button>
+        <button type="button" class="btn-accent" data-close="sync-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: THEME PICKER                                     -->
+  <!-- ======================================================= -->
+  <div id="theme-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Accent Theme Color</h3>
+          <p class="modal-sub">Default is Forest Green (#2e8b57). Saved in JSON &amp; localStorage.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="theme-modal">✕</button>
+      </div>
+
+      <div class="swatch-row" id="swatch-row">
+        <button type="button" class="swatch" data-color="#2e8b57" style="background:#2e8b57; color:#2e8b57;" title="Forest Green"></button>
+        <button type="button" class="swatch" data-color="#0ea5e9" style="background:#0ea5e9; color:#0ea5e9;" title="Sky Blue"></button>
+        <button type="button" class="swatch" data-color="#8b5cf6" style="background:#8b5cf6; color:#8b5cf6;" title="Violet"></button>
+        <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b; color:#f59e0b;" title="Amber"></button>
+        <button type="button" class="swatch" data-color="#e11d48" style="background:#e11d48; color:#e11d48;" title="Rose"></button>
+        <button type="button" class="swatch" data-color="#14b8a6" style="background:#14b8a6; color:#14b8a6;" title="Teal"></button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input type="color" id="custom-color-picker" value="#2e8b57" style="width:46px; height:40px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:transparent; cursor:pointer;" />
+        <input type="text" id="custom-color-hex" value="#2E8B57" class="field-input" style="font-family:var(--font-mono);" />
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-accent" data-close="theme-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: ADD / EDIT WEEK                                  -->
+  <!-- ======================================================= -->
+  <div id="week-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="week-modal-title">Add New Week</h3>
+          <p class="modal-sub" id="week-modal-sub">The previous current week moves automatically into Past Weeks.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="week-modal">✕</button>
+      </div>
+
+      <form id="week-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="week-mode" value="new-current" />
+        <input type="hidden" id="week-edit-id" value="" />
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="week-sem">Semester</label>
+            <select id="week-sem" class="field-select">
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="week-num">Week Number</label>
+            <input type="number" id="week-num" class="field-input" min="1" max="52" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="week-start">Start Date</label>
+            <input type="date" id="week-start" class="field-input" required />
+          </div>
+          <div>
+            <label class="field-label" for="week-end">End Date</label>
+            <input type="date" id="week-end" class="field-input" required />
+          </div>
+        </div>
+        <div style="padding:10px 12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.08); font-family:var(--font-mono); font-size:12px;">
+          <span style="color:var(--accent-bright);">Preview:</span>
+          <span id="week-range-preview" style="color:#e2e8f0;">—</span>
+        </div>
+        <div>
+          <label class="field-label" for="week-title">Custom Title (optional)</label>
+          <input type="text" id="week-title" class="field-input" placeholder="e.g., Finals Review Week" />
+        </div>
+        <div>
+          <label class="field-label" for="week-url">Canva Embed or Share URL</label>
+          <input type="url" id="week-url" class="field-input" style="font-family:var(--font-mono); font-size:12px;" placeholder="https://www.canva.com/design/.../view?embed" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="hw-btn hw-btn-sm" data-close="week-modal">Cancel</button>
+          <button type="submit" class="btn-accent">Save Week</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: PAST WEEK PREVIEW LIGHTBOX                       -->
+  <!-- ======================================================= -->
+  <div id="preview-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box wide">
+      <div class="modal-head">
+        <div>
+          <span class="badge" id="preview-badge">Semester 1 · Week 17</span>
+          <h3 class="modal-title" id="preview-title" style="margin-top:6px;">Mon, Dec 14, 2026 thru Fri, Dec 18, 2026</h3>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="preview-edit-link-btn" class="hw-btn hw-btn-sm">Edit Link</button>
+          <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm hidden">Open in Canva ↗</a>
+          <button type="button" id="preview-fs-btn" class="btn-accent" style="padding:7px 13px; font-size:12px;">Fullscreen</button>
+          <button type="button" class="hw-btn hw-btn-sm" data-close="preview-modal">✕</button>
+        </div>
+      </div>
+
+      <div id="preview-stage" style="width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#05080f; border:1px solid rgba(255,255,255,0.1);">
+        <iframe id="preview-iframe" class="hidden" style="width:100%; height:100%; border:0;" allowfullscreen></iframe>
+        <div id="preview-empty" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; background:radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb),0.24), rgba(7,11,18,0.98) 70%);">
+          <div style="font-family:var(--font-mono); font-size:12px; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.12em;">No Canva Link Attached</div>
+          <h4 id="preview-empty-heading" style="font-size:28px; margin:8px 0; color:#fff;">Week 17</h4>
+          <p style="font-size:13px; color:var(--text-muted); max-width:420px; margin:0 0 14px;">Click "Edit Link" above to attach or fix this week's Canva presentation URL.</p>
+          <button type="button" id="preview-empty-edit-btn" class="btn-accent">Add / Fix Canva Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: ADD / EDIT GOOGLE CLASSROOM                      -->
+  <!-- ======================================================= -->
+  <div id="class-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="class-modal-title">Add Google Classroom</h3>
+          <p class="modal-sub">Uploaded banners are stored inside your JSON sync.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="class-modal">✕</button>
+      </div>
+
+      <form id="class-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="class-edit-id" value="" />
+        <div>
+          <label class="field-label" for="class-name">Class Name</label>
+          <input type="text" id="class-name" class="field-input" placeholder="e.g., Algebra I" required />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="class-section">Period / Section</label>
+            <input type="text" id="class-section" class="field-input" placeholder="e.g., Period 1" required />
+          </div>
+          <div>
+            <label class="field-label" for="class-room">Room (optional)</label>
+            <input type="text" id="class-room" class="field-input" placeholder="e.g., Room S181" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="class-url">Google Classroom URL</label>
+          <input type="url" id="class-url" class="field-input" style="font-family:var(--font-mono); font-size:12px;" placeholder="https://classroom.google.com/c/..." required />
+        </div>
+        <div>
+          <label class="field-label" for="class-banner-url">Banner Image URL (optional)</label>
+          <input type="url" id="class-banner-url" class="field-input" style="font-family:var(--font-mono); font-size:12px;" placeholder="https://..." />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <label class="hw-btn hw-btn-sm" style="cursor:pointer;">
+            <span>Upload Image File</span>
+            <input type="file" id="class-banner-file" accept="image/*" class="hidden" />
+          </label>
+          <span id="class-upload-note" style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">Or choose a preset header below</span>
+        </div>
+        <div class="preset-grid" id="class-presets">
+          <button type="button" class="preset-btn" data-banner="linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%)" style="background:linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%);" title="Forest"></button>
+          <button type="button" class="preset-btn" data-banner="linear-gradient(135deg, #0c4a6e 0%, #1e1b4b 100%)" style="background:linear-gradient(135deg, #0c4a6e 0%, #1e1b4b 100%);" title="Ocean"></button>
+          <button type="button" class="preset-btn" data-banner="linear-gradient(135deg, #4c1d95 0%, #0f172a 100%)" style="background:linear-gradient(135deg, #4c1d95 0%, #0f172a 100%);" title="Nebula"></button>
+          <button type="button" class="preset-btn" data-banner="linear-gradient(135deg, #78350f 0%, #1c1917 100%)" style="background:linear-gradient(135deg, #78350f 0%, #1c1917 100%);" title="Amber"></button>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="hw-btn hw-btn-sm" data-close="class-modal">Cancel</button>
+          <button type="submit" class="btn-accent">Save Class</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: ARCHIVE SCHOOL YEAR                              -->
+  <!-- ======================================================= -->
+  <div id="archive-year-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Archive School Year</h3>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="archive-year-modal">✕</button>
+      </div>
+      <p style="margin:0; font-size:13px; color:#cbd5e1; line-height:1.55;">
+        All classes in <strong id="archive-year-label" style="color:var(--accent-bright);">2026–2027</strong> will move into Archived School Years, resetting the grid for the new year.
+      </p>
+      <form id="archive-year-form" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="field-label" for="new-school-year">New School Year</label>
+          <input type="text" id="new-school-year" class="field-input" placeholder="e.g., 2027–2028" required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="hw-btn hw-btn-sm" data-close="archive-year-modal">Cancel</button>
+          <button type="submit" class="btn-accent">Archive &amp; Start New</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL: ADD / EDIT WIDGET                                -->
+  <!-- ======================================================= -->
+  <div id="widget-modal" class="modal-backdrop">
+    <div class="panel panel-glow modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="widget-modal-title">Add Widget</h3>
+          <p class="modal-sub">Add an iframe embed, status note, or link card to the bottom dashboard.</p>
+        </div>
+        <button type="button" class="hw-btn hw-btn-sm" data-close="widget-modal">✕</button>
+      </div>
+
+      <form id="widget-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="widget-edit-id" value="" />
+        <div>
+          <label class="field-label" for="widget-title">Widget Title</label>
+          <input type="text" id="widget-title" class="field-input" required />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="widget-type">Widget Type</label>
+            <select id="widget-type" class="field-select">
+              <option value="iframe">Iframe Embed</option>
+              <option value="note">Status / Notes</option>
+              <option value="link">Link Card</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="widget-span">Width</label>
+            <select id="widget-span" class="field-select">
+              <option value="half">Half Width (2 per row)</option>
+              <option value="full">Full Width</option>
+            </select>
+          </div>
+        </div>
+        <div id="widget-url-wrap">
+          <label class="field-label" for="widget-url">Embed / Target URL</label>
+          <input type="url" id="widget-url" class="field-input" style="font-family:var(--font-mono); font-size:12px;" placeholder="https://..." />
+        </div>
+        <div id="widget-height-wrap">
+          <label class="field-label" for="widget-height">Iframe Height (px)</label>
+          <input type="number" id="widget-height" class="field-input" min="160" max="900" value="400" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="widget-dark-filter" />
+          <label for="widget-dark-filter" style="font-size:12px; color:#cbd5e1; cursor:pointer;">Apply Dark Mode invert filter (ideal for Google Calendar)</label>
+        </div>
+        <div>
+          <label class="field-label" for="widget-content">Content / Description</label>
+          <textarea id="widget-content" class="field-textarea" rows="3" placeholder="Optional notes or description..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="hw-btn hw-btn-sm" data-close="widget-modal">Cancel</button>
+          <button type="submit" class="btn-accent">Save Widget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       1. GALAXY CANVAS (Non-uniform spiral clusters & twinkling stars)
+       ===================================================================== */
+    (function initGalaxy() {
+      const canvas = document.getElementById('galaxy-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, stars = [], nebulae = [];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function randGauss() {
+        let u = 0, v = 0;
+        while (!u) u = Math.random();
+        while (!v) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function build() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = [];
+        nebulae = [];
+
+        const clusters = [
+          { x: w * 0.2, y: h * 0.26, r: Math.min(w, h) * 0.34, rot: -0.35 },
+          { x: w * 0.8, y: h * 0.64, r: Math.min(w, h) * 0.38, rot: 0.45 },
+          { x: w * 0.55, y: h * 0.14, r: Math.min(w, h) * 0.22, rot: 0.15 },
+        ];
+
+        clusters.forEach(c => {
+          nebulae.push({ x: c.x, y: c.y, r: c.r * 1.15 });
+          for (let i = 0; i < 90; i++) {
+            const arm = i % 2;
+            const t = Math.random() * 1.15;
+            const dist = t * c.r;
+            const theta = arm * Math.PI + t * 4.2 + randGauss() * 0.38 + c.rot;
+            stars.push({
+              x: c.x + Math.cos(theta) * dist,
+              y: c.y + Math.sin(theta) * dist * 0.62,
+              r: Math.random() * 1.65 + 0.35,
+              a: Math.random() * 0.6 + 0.25,
+              sp: Math.random() * 0.018 + 0.005,
+              ph: Math.random() * Math.PI * 2,
+              tint: Math.random() > 0.72 ? 'accent' : (Math.random() > 0.5 ? 'cool' : 'white'),
+              dx: (Math.random() - 0.5) * 0.028,
+              dy: (Math.random() - 0.5) * 0.014,
+            });
+          }
+        });
+
+        const bg = Math.min(180, Math.floor((w * h) / 9000));
+        for (let i = 0; i < bg; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.15 + 0.3,
+            a: Math.random() * 0.42 + 0.12,
+            sp: Math.random() * 0.015 + 0.004,
+            ph: Math.random() * Math.PI * 2,
+            tint: 'white',
+            dx: (Math.random() - 0.5) * 0.012,
+            dy: (Math.random() - 0.5) * 0.008,
+          });
+        }
+      }
+
+      let tick = 0;
+      function draw() {
+        tick++;
+        ctx.clearRect(0, 0, w, h);
+        const rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '46, 139, 87';
+
+        nebulae.forEach((n, i) => {
+          const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+          g.addColorStop(0, `rgba(${rgb}, ${i === 1 ? 0.16 : 0.11})`);
+          g.addColorStop(0.5, 'rgba(30, 48, 78, 0.06)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.dx; s.y += s.dy;
+          if (s.x < 0) s.x = w; if (s.x > w) s.x = 0;
+          if (s.y < 0) s.y = h; if (s.y > h) s.y = 0;
+          const alpha = Math.max(0.08, s.a + Math.sin(tick * s.sp + s.ph) * 0.24);
+          ctx.fillStyle = s.tint === 'accent'
+            ? `rgba(${rgb}, ${Math.min(1, alpha + 0.15)})`
+            : s.tint === 'cool'
+              ? `rgba(190, 222, 255, ${alpha})`
+              : `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', build);
+      build();
+      draw();
+    })();
+
+    /* =====================================================================
+       2. STATE, DEFAULTS & JSON SYNC
+       ===================================================================== */
+    const STORAGE_KEY = 'bc_hub_state_v2';
+    const REMOTE_URL_KEY = 'bc_hub_remote_json_url';
+
+    const DEFAULT_STATE = {
+      accentColor: '#2e8b57',
+      remoteJsonUrl: '',
+      messages: 'Welcome to Room S181! Complete the bell work on the board and check Google Classrooms for today’s links.',
+      messageStyle: {
+        font: "'Inter', system-ui, sans-serif",
+        size: 44,
+        color: '#ffffff',
+        bgColor: '#4b5563',
+        opacity: 65,
+      },
+      currentWeek: {
+        id: 'w-cur',
+        semester: 'Semester 1',
+        weekNumber: 18,
+        startDate: '2026-12-21',
+        endDate: '2026-12-25',
+        title: '',
+        canvaUrl: '',
+      },
+      pastWeeks: [
+        { id: 'w-17', semester: 'Semester 1', weekNumber: 17, startDate: '2026-12-14', endDate: '2026-12-18', title: '', canvaUrl: '' },
+        { id: 'w-16', semester: 'Semester 1', weekNumber: 16, startDate: '2026-12-07', endDate: '2026-12-11', title: '', canvaUrl: '' },
+        { id: 'w-15', semester: 'Semester 1', weekNumber: 15, startDate: '2026-11-30', endDate: '2026-12-04', title: '', canvaUrl: '' },
+      ],
+      schoolYear: '2026–2027',
+      classrooms: [
+        { id: 'c-1', name: 'Algebra I', section: 'Period 1', room: 'Room S181', url: 'https://classroom.google.com', banner: 'linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%)' },
+        { id: 'c-2', name: 'Physical Science', section: 'Period 2', room: 'Room S181', url: 'https://classroom.google.com', banner: 'linear-gradient(135deg, #0c4a6e 0%, #1e1b4b 100%)' },
+        { id: 'c-3', name: 'World History', section: 'Period 4', room: 'Room S181', url: 'https://classroom.google.com', banner: 'linear-gradient(135deg, #4c1d95 0%, #0f172a 100%)' },
+      ],
+      archivedYears: [],
+      carouselMedia: [],
+      widgetsSuppressed: false,
+      widgets: [
+        {
+          id: 'wg-gcal',
+          title: 'Google Calendar (Dark Mode)',
+          type: 'iframe',
+          span: 'full',
+          height: 520,
+          darkFilter: true,
+          url: 'https://calendar.google.com/calendar/embed?src=2k5gg3pq4ies01rrfthd3kerd06sausn%40import.calendar.google.com&ctz=America%2FNew_York',
+          content: '',
+          hidden: false,
+        },
+        {
+          id: 'wg-quote',
+          title: 'Quote of the Day',
+          type: 'iframe',
+          span: 'half',
+          height: 290,
+          darkFilter: false,
+          url: 'https://toolity.in/widgets/quote-of-the-day/embed/?variant=callout&font=space-grotesk&accent=2E8B57&v=1',
+          content: '',
+          hidden: false,
+        },
+        {
+          id: 'wg-progress',
+          title: 'Progress',
+          type: 'iframe',
+          span: 'half',
+          height: 290,
+          darkFilter: false,
+          url: 'https://toolity.in/widgets/life-progress/embed/?quarter=0&birth=1986-11-01&span=90&weekStart=sun&transparent=1&size=lg&radius=10&accent=2E8B57&bg=191919&surface=252525&fg=FFFFFF&badge=0&v=1',
+          content: '',
+          hidden: false,
+        },
+      ],
+      resources: [
+        { id: 'r-1', title: 'Google Sheet 1', badge: 'SHEET', desc: 'Tracking & planning spreadsheet', url: 'https://docs.google.com/spreadsheets/d/1Lm_QheUFW8MZbsZFVbJeJ7uCNfvcwKl4Z4Hvy4FPomw/edit?gid=0#gid=0' },
+        { id: 'r-2', title: 'Google Sheet 2', badge: 'SHEET', desc: 'Schedule & roster spreadsheet', url: 'https://docs.google.com/spreadsheets/d/1xu2UHF5Y8I4N0D7gsnvUIwlvQYPaQF0fwlnKd0d3yZA/edit' },
+        { id: 'r-3', title: "Witt's Website - BC Track", badge: 'WEB', desc: 'BC Track Hub', url: 'https://ryanwitt2014.github.io/bc-track-hub/?v=11-29j#hub' },
+        { id: 'r-4', title: 'Google Drive Folder', badge: 'DRIVE', desc: 'Main BC Hub sync & files folder', url: 'https://drive.google.com/drive/folders/1tN_RTbSep58FNcOpi97EEEGJXZSXtjuy?usp=sharing' },
+        { id: 'r-5', title: 'BC Hub Images Folder', badge: 'MEDIA', desc: 'Carousel images & videos folder', url: 'https://drive.google.com/drive/folders/1Erwo8cakv47HOG5yh2Xhi98u5ygEjI4N?usp=sharing' },
+      ],
+    };
+
+    let state = loadLocalState();
+
+    function mergeState(incoming) {
+      const base = structuredClone(DEFAULT_STATE);
+      return {
+        ...base,
+        ...incoming,
+        messageStyle: { ...base.messageStyle, ...(incoming.messageStyle || {}) },
+        currentWeek: { ...base.currentWeek, ...(incoming.currentWeek || {}) },
+        pastWeeks: Array.isArray(incoming.pastWeeks) ? incoming.pastWeeks : base.pastWeeks,
+        classrooms: Array.isArray(incoming.classrooms) ? incoming.classrooms : base.classrooms,
+        archivedYears: Array.isArray(incoming.archivedYears) ? incoming.archivedYears : base.archivedYears,
+        carouselMedia: Array.isArray(incoming.carouselMedia) ? incoming.carouselMedia : base.carouselMedia,
+        widgets: Array.isArray(incoming.widgets) ? incoming.widgets : base.widgets,
+        resources: Array.isArray(incoming.resources) ? incoming.resources : base.resources,
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return mergeState(JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state.remoteJsonUrl) localStorage.setItem(REMOTE_URL_KEY, state.remoteJsonUrl);
+      } catch {
+        showToast('Storage full — download data.json to back up large uploads.');
+      }
+    }
+
+    async function autoLoadRemoteOrLocalJson() {
+      const savedRemote = localStorage.getItem(REMOTE_URL_KEY) || state.remoteJsonUrl || '';
+      const candidates = [];
+      if (savedRemote) candidates.push({ url: savedRemote, label: 'Remote JSON Synced' });
+      candidates.push({ url: './data.json', label: 'data.json Synced' });
+
+      for (const c of candidates) {
+        try {
+          const sep = c.url.includes('?') ? '&' : '?';
+          const res = await fetch(`${c.url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            state = mergeState(data);
+            if (savedRemote && !state.remoteJsonUrl) state.remoteJsonUrl = savedRemote;
+            saveState();
+            applyTheme(state.accentColor);
+            renderAll();
+            document.getElementById('sync-status-label').textContent = c.label;
+            return;
+          }
+        } catch {
+          // Graceful fallback
+        }
+      }
+      document.getElementById('sync-status-label').textContent = 'Local Storage';
+    }
+
+    /* =====================================================================
+       3. HELPERS
+       ===================================================================== */
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#2e8b57').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const n = parseInt(full, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function scaleHex(hex, f) {
+      const { r, g, b } = hexToRgb(hex);
+      const cl = v => Math.max(0, Math.min(255, Math.round(v * f)));
+      return '#' + [cl(r), cl(g), cl(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyTheme(hex) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return;
+      const { r, g, b } = hexToRgb(hex);
+      const root = document.documentElement;
+      root.style.setProperty('--accent', hex);
+      root.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
+      root.style.setProperty('--accent-bright', scaleHex(hex, 1.32));
+      root.style.setProperty('--accent-deep', scaleHex(hex, 0.62));
+      state.accentColor = hex;
+      document.getElementById('custom-color-picker').value = hex;
+      document.getElementById('custom-color-hex').value = hex.toUpperCase();
+      document.querySelectorAll('#swatch-row .swatch').forEach(sw => {
+        sw.classList.toggle('selected', sw.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      if (!y || !m || !d) return iso;
+      const dt = new Date(y, m - 1, d);
+      return `${dt.toLocaleDateString('en-US', { weekday: 'short' })}, ${dt.toLocaleDateString('en-US', { month: 'short' })} ${d}, ${y}`;
+    }
+
+    function fmtRange(s, e) { return (s && e) ? `${fmtDate(s)} thru ${fmtDate(e)}` : ''; }
+
+    function normalizeCanvaUrl(url) {
+      const t = (url || '').trim();
+      if (!t) return '';
+      try {
+        const u = new URL(t);
+        if (u.hostname.includes('canva.com')) {
+          if (u.pathname.endsWith('/edit')) u.pathname = u.pathname.replace(/\/edit$/, '/view');
+          if (!u.searchParams.has('embed')) u.searchParams.set('embed', '');
+          return u.toString().replace('embed=', 'embed');
+        }
+        return t;
+      } catch {
+        return '';
+      }
+    }
+
+    function toDrivePreviewUrl(url) {
+      const t = (url || '').trim();
+      const match = t.match(/\/file\/d\/([^/]+)/) || t.match(/[?&]id=([^&]+)/);
+      if (match && t.includes('drive.google.com')) {
+        return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+      return t;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+    });
+
+    function toggleFullscreen(el) {
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* =====================================================================
+       4. CLOCK & ROUTING
+       ===================================================================== */
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-US', {
+        hour: 'numeric', minute: '2-digit', second: '2-digit'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function applyRoute(hash) {
+      const r = (hash || '').replace('#', '') || 'main';
+      const valid = ['main', 'archive', 'classrooms', 'resources'].includes(r) ? r : 'main';
+      document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${valid}`));
+      document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.route === valid));
+    }
+    window.addEventListener('hashchange', () => applyRoute(location.hash));
+
+    /* =====================================================================
+       5. DAILY MESSAGE FULL SCREEN OVERLAY & STYLE EDITOR
+       ===================================================================== */
+    function applyMessageOverlayStyle() {
+      const st = state.messageStyle || DEFAULT_STATE.messageStyle;
+      const { r, g, b } = hexToRgb(st.bgColor || '#4b5563');
+      const alpha = (Number(st.opacity ?? 65) / 100).toFixed(2);
+      const card = document.getElementById('msg-overlay-card');
+      const text = document.getElementById('msg-overlay-text');
+      const overlay = document.getElementById('msg-overlay');
+
+      overlay.style.background = `rgba(3, 6, 12, ${Math.min(0.75, Number(alpha) * 0.65).toFixed(2)})`;
+      card.style.background = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      text.style.fontFamily = st.font || "'Inter', system-ui, sans-serif";
+      text.style.fontSize = `${Number(st.size) || 44}px`;
+      text.style.color = st.color || '#ffffff';
+      text.textContent = state.messages || 'No announcements posted yet.';
+
+      document.getElementById('overlay-opacity-slider').value = st.opacity;
+      document.getElementById('overlay-opacity-val').textContent = `${st.opacity}%`;
+      document.getElementById('style-font').value = st.font;
+      document.getElementById('style-size').value = st.size;
+      document.getElementById('style-color').value = st.color;
+      document.getElementById('style-bg').value = st.bgColor;
+      document.getElementById('style-opacity').value = st.opacity;
+      document.getElementById('style-opacity-val').textContent = `${st.opacity}%`;
+    }
+
+    document.getElementById('open-msg-fs-btn').addEventListener('click', () => {
+      applyMessageOverlayStyle();
+      document.getElementById('msg-overlay').classList.add('open');
+    });
+    document.getElementById('close-msg-overlay-btn').addEventListener('click', () => {
+      document.getElementById('msg-overlay').classList.remove('open');
+    });
+    document.getElementById('open-msg-style-btn').addEventListener('click', () => {
+      applyMessageOverlayStyle();
+      openModal('msg-style-modal');
+    });
+    document.getElementById('overlay-edit-style-btn').addEventListener('click', () => {
+      applyMessageOverlayStyle();
+      openModal('msg-style-modal');
+    });
+
+    document.getElementById('overlay-opacity-slider').addEventListener('input', e => {
+      state.messageStyle.opacity = Number(e.target.value);
+      applyMessageOverlayStyle();
+      saveState();
+    });
+    document.getElementById('style-opacity').addEventListener('input', e => {
+      state.messageStyle.opacity = Number(e.target.value);
+      applyMessageOverlayStyle();
+      saveState();
+    });
+    document.getElementById('style-font').addEventListener('change', e => {
+      state.messageStyle.font = e.target.value;
+      applyMessageOverlayStyle();
+      saveState();
+    });
+    document.getElementById('style-size').addEventListener('input', e => {
+      state.messageStyle.size = Number(e.target.value) || 44;
+      applyMessageOverlayStyle();
+      saveState();
+    });
+    document.getElementById('style-color').addEventListener('input', e => {
+      state.messageStyle.color = e.target.value;
+      applyMessageOverlayStyle();
+      saveState();
+    });
+    document.getElementById('style-bg').addEventListener('input', e => {
+      state.messageStyle.bgColor = e.target.value;
+      applyMessageOverlayStyle();
+      saveState();
+    });
+
+    /* =====================================================================
+       6. CURRENT WEEK & DEMO SLIDES
+       ===================================================================== */
+    const DEMO_SLIDES = [
+      { day: 'Monday', title: 'Monday Agenda & Bell Work', body: 'Paste your live Canva embed or share link using "Edit Link" or "+ Add New Week". All updates you make in Canva sync automatically here.' },
+      { day: 'Tuesday', title: 'Tuesday Practice & Notes', body: 'Click the stage or Go Fullscreen to present cleanly on your classroom display.' },
+      { day: 'Wednesday', title: 'Wednesday Mid-Week Check', body: 'Scroll down to view the BC Hub Images carousel, dark-mode Google Calendar, Quote of the Day, and Progress widgets.' },
+      { day: 'Thursday', title: 'Thursday Collaboration', body: 'Use the Resources tab for spreadsheets, BC Track Hub, and Google Drive folders.' },
+      { day: 'Friday', title: 'Friday Wrap-Up', body: 'Ready for next week? Click "+ Add New Week" at the top to automatically archive this week into Past Weeks.' },
+    ];
+    let demoIdx = 0;
+
+    function renderDemoSlide() {
+      const s = DEMO_SLIDES[demoIdx];
+      document.getElementById('demo-badge').textContent = `Slide ${demoIdx + 1} of 5 · ${s.day}`;
+      document.getElementById('demo-subtitle').textContent = `${state.currentWeek.semester} · Week ${state.currentWeek.weekNumber}`;
+      document.getElementById('demo-title').textContent = s.title;
+      document.getElementById('demo-body').textContent = s.body;
+    }
+
+    document.getElementById('demo-prev').addEventListener('click', e => {
+      e.stopPropagation();
+      demoIdx = (demoIdx - 1 + DEMO_SLIDES.length) % DEMO_SLIDES.length;
+      renderDemoSlide();
+    });
+    document.getElementById('demo-next').addEventListener('click', e => {
+      e.stopPropagation();
+      demoIdx = (demoIdx + 1) % DEMO_SLIDES.length;
+      renderDemoSlide();
+    });
+    document.getElementById('demo-stage').addEventListener('click', () => toggleFullscreen(document.getElementById('presentation-stage')));
+    document.getElementById('go-fullscreen-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFullscreen(document.getElementById('presentation-stage'));
+    });
+
+    function renderCurrentWeek() {
+      const w = state.currentWeek;
+      document.getElementById('current-sem-badge').textContent = `${w.semester} · Week ${w.weekNumber}${w.title ? ' — ' + w.title : ''}`;
+      document.getElementById('current-range-text').textContent = fmtRange(w.startDate, w.endDate);
+      document.getElementById('daily-messages').value = state.messages || '';
+
+      const iframe = document.getElementById('main-canva-iframe');
+      const demo = document.getElementById('demo-stage');
+      const embed = normalizeCanvaUrl(w.canvaUrl);
+      if (embed) {
+        if (iframe.src !== embed) iframe.src = embed;
+        iframe.classList.remove('hidden');
+        demo.classList.add('hidden');
+      } else {
+        iframe.src = '';
+        iframe.classList.add('hidden');
+        demo.classList.remove('hidden');
+        renderDemoSlide();
+      }
+    }
+
+    const msgEl = document.getElementById('daily-messages');
+    const msgSaved = document.getElementById('msg-saved');
+    let msgTimer;
+    msgEl.addEventListener('input', () => {
+      state.messages = msgEl.value;
+      saveState();
+      msgSaved.style.opacity = '1';
+      clearTimeout(msgTimer);
+      msgTimer = setTimeout(() => { msgSaved.style.opacity = '0'; }, 1300);
+    });
+    document.getElementById('clear-msg-btn').addEventListener('click', () => {
+      msgEl.value = '';
+      state.messages = '';
+      saveState();
+      showToast('Daily message cleared.');
+    });
+
+    /* Week Modal */
+    function updateWeekPreview() {
+      const s = document.getElementById('week-start').value;
+      const e = document.getElementById('week-end').value;
+      document.getElementById('week-range-preview').textContent = (s && e) ? fmtRange(s, e) : 'Select dates';
+    }
+    document.getElementById('week-start').addEventListener('change', updateWeekPreview);
+    document.getElementById('week-end').addEventListener('change', updateWeekPreview);
+
+    function openWeekModal(mode, wk = null) {
+      document.getElementById('week-mode').value = mode;
+      document.getElementById('week-edit-id').value = wk ? wk.id : '';
+      const t = document.getElementById('week-modal-title');
+      const sub = document.getElementById('week-modal-sub');
+      if (mode === 'new-current') {
+        t.textContent = 'Add New Week';
+        sub.textContent = 'The current week will automatically move into Past Weeks.';
+        document.getElementById('week-sem').value = state.currentWeek.semester;
+        document.getElementById('week-num').value = Number(state.currentWeek.weekNumber || 0) + 1;
+        document.getElementById('week-start').value = state.currentWeek.startDate;
+        document.getElementById('week-end').value = state.currentWeek.endDate;
+        document.getElementById('week-title').value = '';
+        document.getElementById('week-url').value = '';
+      } else if (mode === 'edit-current') {
+        t.textContent = 'Edit Current Week';
+        sub.textContent = 'Update the Canva link, title, week number, or date range.';
+        document.getElementById('week-sem').value = state.currentWeek.semester;
+        document.getElementById('week-num').value = state.currentWeek.weekNumber;
+        document.getElementById('week-start').value = state.currentWeek.startDate;
+        document.getElementById('week-end').value = state.currentWeek.endDate;
+        document.getElementById('week-title').value = state.currentWeek.title || '';
+        document.getElementById('week-url').value = state.currentWeek.canvaUrl || '';
+      } else if (mode === 'add-past') {
+        t.textContent = 'Add Past Week';
+        sub.textContent = 'Manually add a previous week and its Canva link.';
+        document.getElementById('week-sem').value = 'Semester 1';
+        document.getElementById('week-num').value = 1;
+        document.getElementById('week-start').value = state.currentWeek.startDate;
+        document.getElementById('week-end').value = state.currentWeek.endDate;
+        document.getElementById('week-title').value = '';
+        document.getElementById('week-url').value = '';
+      } else if (mode === 'edit-past' && wk) {
+        t.textContent = 'Edit Past Week Link';
+        sub.textContent = 'Fix or update this archived week’s Canva URL, title, or dates.';
+        document.getElementById('week-sem').value = wk.semester;
+        document.getElementById('week-num').value = wk.weekNumber;
+        document.getElementById('week-start').value = wk.startDate;
+        document.getElementById('week-end').value = wk.endDate;
+        document.getElementById('week-title').value = wk.title || '';
+        document.getElementById('week-url').value = wk.canvaUrl || '';
+      }
+      updateWeekPreview();
+      openModal('week-modal');
+    }
+
+    document.getElementById('open-add-week-btn').addEventListener('click', () => openWeekModal('new-current'));
+    document.getElementById('edit-current-week-btn').addEventListener('click', e => { e.stopPropagation(); openWeekModal('edit-current'); });
+    document.getElementById('open-add-past-week-btn').addEventListener('click', () => openWeekModal('add-past'));
+
+    document.getElementById('week-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const mode = document.getElementById('week-mode').value;
+      const editId = document.getElementById('week-edit-id').value;
+      const entry = {
+        id: editId || ('w-' + Date.now()),
+        semester: document.getElementById('week-sem').value,
+        weekNumber: Number(document.getElementById('week-num').value),
+        startDate: document.getElementById('week-start').value,
+        endDate: document.getElementById('week-end').value,
+        title: document.getElementById('week-title').value.trim(),
+        canvaUrl: document.getElementById('week-url').value.trim(),
+      };
+      if (mode === 'new-current') {
+        state.pastWeeks.unshift({ ...state.currentWeek, id: 'w-arch-' + Date.now() });
+        state.currentWeek = entry;
+        showToast('New week added. Previous week archived.');
+      } else if (mode === 'edit-current') {
+        state.currentWeek = { ...entry, id: state.currentWeek.id };
+        showToast('Current week updated.');
+      } else if (mode === 'add-past') {
+        state.pastWeeks.unshift(entry);
+        showToast('Past week added.');
+      } else if (mode === 'edit-past') {
+        state.pastWeeks = state.pastWeeks.map(w => w.id === editId ? entry : w);
+        showToast('Past week updated.');
+        if (activePreviewWeekId === editId) openArchivePreview(editId);
+      }
+      saveState();
+      renderCurrentWeek();
+      renderArchive();
+      closeModal('week-modal');
+    });
+
+    /* =====================================================================
+       7. BC HUB IMAGES & VIDEOS CAROUSEL
+       ===================================================================== */
+    let carouselIdx = 0;
+    let carouselAuto = true;
+    let carouselTimer = null;
+
+    function startCarouselTimer() {
+      clearInterval(carouselTimer);
+      if (!carouselAuto || state.carouselMedia.length <= 1) return;
+      carouselTimer = setInterval(() => {
+        carouselIdx = (carouselIdx + 1) % state.carouselMedia.length;
+        renderCarousel();
+      }, 6500);
+    }
+
+    function renderCarousel() {
+      const container = document.getElementById('carousel-media-container');
+      const dots = document.getElementById('carousel-dots');
+      const titleBadge = document.getElementById('carousel-title-badge');
+      const indexBadge = document.getElementById('carousel-index-badge');
+      const items = state.carouselMedia || [];
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:24px; max-width:520px;">
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.12em;">Google Drive Folder Ready</div>
+            <h3 style="margin:8px 0; font-size:22px; color:#fff;">BC Hub Images &amp; Videos</h3>
+            <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted); line-height:1.5;">Add Google Drive image/video share links or local uploads via <strong>Manage Media</strong> to start your carousel.</p>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <a href="https://drive.google.com/drive/folders/1Erwo8cakv47HOG5yh2Xhi98u5ygEjI4N?usp=sharing" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Open Drive Folder ↗</a>
+              <button type="button" id="carousel-empty-add" class="btn-accent" style="padding:7px 14px; font-size:12px;">+ Add Media</button>
+            </div>
+          </div>`;
+        titleBadge.textContent = 'BC Hub Images';
+        indexBadge.textContent = '0 / 0';
+        dots.innerHTML = '';
+        const btn = document.getElementById('carousel-empty-add');
+        if (btn) btn.addEventListener('click', () => { renderMediaList(); openModal('media-modal'); });
+        return;
+      }
+
+      if (carouselIdx >= items.length) carouselIdx = 0;
+      const item = items[carouselIdx];
+      titleBadge.textContent = item.title || 'Slide';
+      indexBadge.textContent = `${carouselIdx + 1} / ${items.length}`;
+
+      if (item.type === 'video' && !item.url.includes('drive.google.com')) {
+        container.innerHTML = `<video src="${esc(item.url)}" controls playsinline></video>`;
+      } else if (item.type === 'drive' || item.url.includes('drive.google.com')) {
+        container.innerHTML = `<iframe src="${esc(toDrivePreviewUrl(item.url))}" allow="autoplay; fullscreen" allowfullscreen title="${esc(item.title)}"></iframe>`;
+      } else {
+        container.innerHTML = `<img src="${esc(item.url)}" alt="${esc(item.title)}" />`;
+      }
+
+      dots.innerHTML = items.map((_, i) => `<button type="button" class="carousel-dot ${i === carouselIdx ? 'active' : ''}" data-cidx="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+      dots.querySelectorAll('.carousel-dot').forEach(d => {
+        d.addEventListener('click', () => {
+          carouselIdx = Number(d.dataset.cidx);
+          renderCarousel();
+          startCarouselTimer();
+        });
+      });
+    }
+
+    document.getElementById('carousel-prev-btn').addEventListener('click', () => {
+      if (!state.carouselMedia.length) return;
+      carouselIdx = (carouselIdx - 1 + state.carouselMedia.length) % state.carouselMedia.length;
+      renderCarousel();
+      startCarouselTimer();
+    });
+    document.getElementById('carousel-next-btn').addEventListener('click', () => {
+      if (!state.carouselMedia.length) return;
+      carouselIdx = (carouselIdx + 1) % state.carouselMedia.length;
+      renderCarousel();
+      startCarouselTimer();
+    });
+    document.getElementById('carousel-fs-btn').addEventListener('click', () => toggleFullscreen(document.getElementById('carousel-stage')));
+    document.getElementById('carousel-autoplay-btn').addEventListener('click', e => {
+      carouselAuto = !carouselAuto;
+      e.target.textContent = carouselAuto ? 'Pause' : 'Play';
+      startCarouselTimer();
+    });
+
+    function renderMediaList() {
+      const list = document.getElementById('media-list');
+      if (!state.carouselMedia.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:10px;">No media items added yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.carouselMedia.map(m => `
+        <div class="media-list-item">
+          <div style="min-width:0;">
+            <strong style="color:#fff;">${esc(m.title)}</strong>
+            <span class="badge-muted" style="margin-left:6px;">${esc(m.type)}</span>
+          </div>
+          <button type="button" class="hw-btn hw-btn-sm btn-danger" data-del-media="${esc(m.id)}">Remove</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-del-media]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.carouselMedia = state.carouselMedia.filter(x => x.id !== btn.dataset.delMedia);
+          saveState();
+          renderMediaList();
+          renderCarousel();
+          startCarouselTimer();
+        });
+      });
+    }
+
+    document.getElementById('open-media-btn').addEventListener('click', () => {
+      renderMediaList();
+      openModal('media-modal');
+    });
+
+    document.getElementById('media-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const url = document.getElementById('media-url').value.trim();
+      if (!url) { showToast('Paste a URL or upload a local file.'); return; }
+      state.carouselMedia.push({
+        id: 'm-' + Date.now(),
+        title: document.getElementById('media-title').value.trim(),
+        type: document.getElementById('media-type').value,
+        url,
+      });
+      document.getElementById('media-title').value = '';
+      document.getElementById('media-url').value = '';
+      saveState();
+      renderMediaList();
+      renderCarousel();
+      startCarouselTimer();
+      showToast('Added to carousel.');
+    });
+
+    document.getElementById('media-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.carouselMedia.push({
+          id: 'm-' + Date.now(),
+          title: document.getElementById('media-title').value.trim() || file.name,
+          type: file.type.startsWith('video') ? 'video' : 'image',
+          url: reader.result,
+        });
+        saveState();
+        renderMediaList();
+        renderCarousel();
+        startCarouselTimer();
+        showToast(`Uploaded ${file.name}.`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* =====================================================================
+       8. PAST WEEKS ARCHIVE
+       ===================================================================== */
+    let semFilter = 'all';
+    let activePreviewWeekId = null;
+
+    document.querySelectorAll('.sem-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        semFilter = btn.dataset.sem;
+        document.querySelectorAll('.sem-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderArchive();
+      });
+    });
+
+    function renderArchive() {
+      document.getElementById('archive-count-badge').textContent = state.pastWeeks.length;
+      const grid = document.getElementById('archive-grid');
+      const list = semFilter === 'all' ? state.pastWeeks : state.pastWeeks.filter(w => w.semester === semFilter);
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; padding:32px; text-align:center; color:var(--text-muted);">No archived weeks found.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(w => {
+        const hasUrl = Boolean((w.canvaUrl || '').trim());
+        return `
+          <article class="panel card">
+            <div class="card-preview" data-preview-id="${esc(w.id)}">
+              <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent-bright);">${esc(w.semester)}</span>
+              <div style="font-size:26px; font-weight:800; color:#fff; margin:4px 0;">Week ${esc(w.weekNumber)}</div>
+              ${w.title ? `<div style="font-size:12px; color:#e2e8f0; margin-bottom:4px;">${esc(w.title)}</div>` : ''}
+              <span class="badge-muted">${hasUrl ? 'Live Canva Link Ready' : 'No Link Attached'}</span>
+              <div class="card-preview-hover"><span class="btn-accent" style="padding:7px 14px; font-size:12px;">Preview Slides</span></div>
+            </div>
+            <div class="card-body">
+              <div style="font-family:var(--font-mono); font-size:12px; color:#cbd5e1;">${esc(fmtRange(w.startDate, w.endDate))}</div>
+              <div class="card-actions">
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="hw-btn hw-btn-sm" data-edit-past="${esc(w.id)}">Edit Link</button>
+                  <button type="button" class="hw-btn hw-btn-sm" data-preview-id="${esc(w.id)}">Preview</button>
+                </div>
+                <button type="button" class="hw-btn hw-btn-sm btn-danger" data-del-past="${esc(w.id)}">Delete</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-preview-id]').forEach(el => el.addEventListener('click', () => openArchivePreview(el.dataset.previewId)));
+      grid.querySelectorAll('[data-edit-past]').forEach(btn => btn.addEventListener('click', () => {
+        const wk = state.pastWeeks.find(x => x.id === btn.dataset.editPast);
+        if (wk) openWeekModal('edit-past', wk);
+      }));
+      grid.querySelectorAll('[data-del-past]').forEach(btn => btn.addEventListener('click', () => {
+        state.pastWeeks = state.pastWeeks.filter(x => x.id !== btn.dataset.delPast);
+        saveState();
+        renderArchive();
+        showToast('Archived week deleted.');
+      }));
+    }
+
+    function openArchivePreview(id) {
+      const w = state.pastWeeks.find(x => x.id === id);
+      if (!w) return;
+      activePreviewWeekId = id;
+      document.getElementById('preview-badge').textContent = `${w.semester} · Week ${w.weekNumber}${w.title ? ' — ' + w.title : ''}`;
+      document.getElementById('preview-title').textContent = fmtRange(w.startDate, w.endDate);
+      document.getElementById('preview-empty-heading').textContent = `${w.semester} · Week ${w.weekNumber}`;
+      const iframe = document.getElementById('preview-iframe');
+      const empty = document.getElementById('preview-empty');
+      const ext = document.getElementById('preview-external-link');
+      const embed = normalizeCanvaUrl(w.canvaUrl);
+      if (embed) {
+        iframe.src = embed;
+        iframe.classList.remove('hidden');
+        empty.classList.add('hidden');
+        ext.href = w.canvaUrl;
+        ext.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        iframe.classList.add('hidden');
+        empty.classList.remove('hidden');
+        ext.classList.add('hidden');
+      }
+      openModal('preview-modal');
+    }
+
+    document.getElementById('preview-edit-link-btn').addEventListener('click', () => {
+      const wk = state.pastWeeks.find(x => x.id === activePreviewWeekId);
+      if (wk) openWeekModal('edit-past', wk);
+    });
+    document.getElementById('preview-empty-edit-btn').addEventListener('click', () => {
+      const wk = state.pastWeeks.find(x => x.id === activePreviewWeekId);
+      if (wk) openWeekModal('edit-past', wk);
+    });
+    document.getElementById('preview-fs-btn').addEventListener('click', () => toggleFullscreen(document.getElementById('preview-stage')));
+
+    /* =====================================================================
+       9. GOOGLE CLASSROOMS
+       ===================================================================== */
+    let selectedBanner = 'linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%)';
+
+    function bannerCss(banner) {
+      if (!banner) return 'background: linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%);';
+      if (banner.startsWith('http') || banner.startsWith('data:')) return `background-image: url('${banner}');`;
+      return `background: ${banner};`;
+    }
+
+    function renderClassrooms() {
+      document.getElementById('school-year-badge').textContent = state.schoolYear;
+      const grid = document.getElementById('classrooms-grid');
+      if (!state.classrooms.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; padding:32px; text-align:center; color:var(--text-muted);">No classes yet for ${esc(state.schoolYear)}.</div>`;
+      } else {
+        grid.innerHTML = state.classrooms.map(c => `
+          <article class="panel card">
+            <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="class-banner" style="${bannerCss(c.banner)}">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#bbf7d0;">
+                  ${esc(c.section)}${c.room ? ' · ' + esc(c.room) : ''}
+                </div>
+                <div style="font-size:22px; font-weight:800; color:#fff; margin-top:2px;">${esc(c.name)}</div>
+              </div>
+            </a>
+            <div class="card-body" style="padding:12px 14px;">
+              <div class="card-actions" style="border-top:none; padding-top:0;">
+                <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono); font-size:12px; color:var(--accent-bright);">Open Classroom ↗</a>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="hw-btn hw-btn-sm" data-edit-class="${esc(c.id)}">Edit</button>
+                  <button type="button" class="hw-btn hw-btn-sm btn-danger" data-del-class="${esc(c.id)}">Delete</button>
+                </div>
+              </div>
+            </div>
+          </article>`).join('');
+
+        grid.querySelectorAll('[data-edit-class]').forEach(btn => btn.addEventListener('click', () => openClassModal(btn.dataset.editClass)));
+        grid.querySelectorAll('[data-del-class]').forEach(btn => btn.addEventListener('click', () => {
+          state.classrooms = state.classrooms.filter(x => x.id !== btn.dataset.delClass);
+          saveState();
+          renderClassrooms();
+          showToast('Class removed.');
+        }));
+      }
+
+      const archPanel = document.getElementById('archived-years-panel');
+      const archList = document.getElementById('archived-years-list');
+      document.getElementById('archived-years-count').textContent = state.archivedYears.length;
+      if (!state.archivedYears.length) {
+        archPanel.classList.add('hidden');
+      } else {
+        archPanel.classList.remove('hidden');
+        archList.innerHTML = state.archivedYears.map(yr => `
+          <div>
+            <div style="font-family:var(--font-mono); font-size:13px; font-weight:700; color:var(--accent-bright); margin-bottom:8px;">
+              ${esc(yr.year)} (${yr.classes.length} classes)
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">
+              ${yr.classes.map(c => `
+                <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="display:block; padding:12px; border-radius:11px; border:1px solid rgba(255,255,255,0.12); ${bannerCss(c.banner)} background-size:cover; background-position:center;">
+                  <div style="font-family:var(--font-mono); font-size:10px; color:#e2e8f0;">${esc(c.section)}</div>
+                  <div style="font-size:14px; font-weight:700; color:#fff;">${esc(c.name)}</div>
+                </a>`).join('')}
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    document.getElementById('toggle-archived-years').addEventListener('click', () => {
+      const hidden = document.getElementById('archived-years-list').classList.toggle('hidden');
+      document.getElementById('archived-years-chevron').textContent = hidden ? 'Show ▼' : 'Hide ▲';
+    });
+
+    function openClassModal(editId = '') {
+      const c = editId ? state.classrooms.find(x => x.id === editId) : null;
+      document.getElementById('class-edit-id').value = c ? c.id : '';
+      document.getElementById('class-modal-title').textContent = c ? 'Edit Google Classroom' : 'Add Google Classroom';
+      document.getElementById('class-name').value = c ? c.name : '';
+      document.getElementById('class-section').value = c ? c.section : '';
+      document.getElementById('class-room').value = c ? (c.room || '') : '';
+      document.getElementById('class-url').value = c ? c.url : '';
+      document.getElementById('class-banner-url').value = (c && c.banner && c.banner.startsWith('http')) ? c.banner : '';
+      selectedBanner = c ? c.banner : 'linear-gradient(135deg, #1b5e3a 0%, #0f172a 100%)';
+      openModal('class-modal');
+    }
+
+    document.getElementById('open-add-class-btn').addEventListener('click', () => openClassModal(''));
+    document.querySelectorAll('#class-presets .preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedBanner = btn.dataset.banner;
+        document.getElementById('class-banner-url').value = '';
+        document.getElementById('class-upload-note').textContent = `Preset: ${btn.title}`;
+      });
+    });
+    document.getElementById('class-banner-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedBanner = reader.result;
+        document.getElementById('class-banner-url').value = '';
+        document.getElementById('class-upload-note').textContent = `Loaded: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('class-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('class-edit-id').value;
+      const payload = {
+        id: editId || ('c-' + Date.now()),
+        name: document.getElementById('class-name').value.trim(),
+        section: document.getElementById('class-section').value.trim(),
+        room: document.getElementById('class-room').value.trim(),
+        url: document.getElementById('class-url').value.trim(),
+        banner: document.getElementById('class-banner-url').value.trim() || selectedBanner,
+      };
+      if (editId) state.classrooms = state.classrooms.map(x => x.id === editId ? payload : x);
+      else state.classrooms.push(payload);
+      saveState();
+      renderClassrooms();
+      closeModal('class-modal');
+      showToast(editId ? 'Class updated.' : 'Class added.');
+    });
+
+    document.getElementById('open-archive-year-btn').addEventListener('click', () => {
+      document.getElementById('archive-year-label').textContent = state.schoolYear;
+      document.getElementById('new-school-year').value = '';
+      openModal('archive-year-modal');
+    });
+    document.getElementById('archive-year-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const next = document.getElementById('new-school-year').value.trim();
+      if (!next) return;
+      if (state.classrooms.length) state.archivedYears.unshift({ year: state.schoolYear, classes: [...state.classrooms] });
+      state.schoolYear = next;
+      state.classrooms = [];
+      saveState();
+      renderClassrooms();
+      closeModal('archive-year-modal');
+      showToast(`Started ${next}.`);
+    });
+
+    /* =====================================================================
+       10. RESOURCES PAGE
+       ===================================================================== */
+    function renderResources() {
+      const grid = document.getElementById('resources-grid');
+      if (!state.resources.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; padding:32px; text-align:center; color:var(--text-muted);">No resources yet. Click "+ Add Resource" above.</div>`;
+        return;
+      }
+      grid.innerHTML = state.resources.map(r => `
+        <article class="panel card resource-card">
+          <div style="display:flex; align-items:flex-start; gap:12px;">
+            <div class="resource-icon">${esc((r.badge || 'LINK').slice(0, 5).toUpperCase())}</div>
+            <div style="min-width:0; flex:1;">
+              <h3 style="margin:0; font-size:17px; font-weight:700; color:#fff;">${esc(r.title)}</h3>
+              <p style="margin:4px 0 0; font-size:13px; color:var(--text-muted);">${esc(r.desc || '')}</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent" style="padding:7px 14px; font-size:12px;">Open Link ↗</a>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="hw-btn hw-btn-sm" data-edit-res="${esc(r.id)}">Edit</button>
+              <button type="button" class="hw-btn hw-btn-sm btn-danger" data-del-res="${esc(r.id)}">Delete</button>
+            </div>
+          </div>
+        </article>`).join('');
+
+      grid.querySelectorAll('[data-edit-res]').forEach(btn => btn.addEventListener('click', () => openResourceModal(btn.dataset.editRes)));
+      grid.querySelectorAll('[data-del-res]').forEach(btn => btn.addEventListener('click', () => {
+        state.resources = state.resources.filter(x => x.id !== btn.dataset.delRes);
+        saveState();
+        renderResources();
+        showToast('Resource removed.');
+      }));
+    }
+
+    function openResourceModal(editId = '') {
+      const r = editId ? state.resources.find(x => x.id === editId) : null;
+      document.getElementById('resource-edit-id').value = r ? r.id : '';
+      document.getElementById('resource-modal-title').textContent = r ? 'Edit Resource' : 'Add Resource';
+      document.getElementById('resource-title').value = r ? r.title : '';
+      document.getElementById('resource-url').value = r ? r.url : '';
+      document.getElementById('resource-badge').value = r ? (r.badge || '') : '';
+      document.getElementById('resource-desc').value = r ? (r.desc || '') : '';
+      openModal('resource-modal');
+    }
+
+    document.getElementById('open-add-resource-btn').addEventListener('click', () => openResourceModal(''));
+    document.getElementById('resource-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('resource-edit-id').value;
+      const payload = {
+        id: editId || ('r-' + Date.now()),
+        title: document.getElementById('resource-title').value.trim(),
+        url: document.getElementById('resource-url').value.trim(),
+        badge: document.getElementById('resource-badge').value.trim() || 'LINK',
+        desc: document.getElementById('resource-desc').value.trim(),
+      };
+      if (editId) state.resources = state.resources.map(x => x.id === editId ? payload : x);
+      else state.resources.push(payload);
+      saveState();
+      renderResources();
+      closeModal('resource-modal');
+      showToast('Resource saved.');
+    });
+
+    /* =====================================================================
+       11. WIDGETS (Dark Mode Google Calendar, Quote, Progress)
+       ===================================================================== */
+    function renderWidgets() {
+      const content = document.getElementById('widgets-content');
+      const toggleBtn = document.getElementById('toggle-all-widgets-btn');
+      if (state.widgetsSuppressed) {
+        content.classList.add('hidden');
+        toggleBtn.textContent = 'Show Widgets';
+        return;
+      }
+      content.classList.remove('hidden');
+      toggleBtn.textContent = 'Suppress Widgets';
+
+      const visible = state.widgets.filter(w => !w.hidden);
+      const hidden = state.widgets.filter(w => w.hidden);
+      const grid = document.getElementById('widgets-grid');
+
+      if (!visible.length) {
+        grid.innerHTML = `<div style="grid-column:span 12; padding:22px; text-align:center; color:var(--text-muted); border:1px dashed rgba(255,255,255,0.12); border-radius:12px;">All widgets are currently suppressed.</div>`;
+      } else {
+        grid.innerHTML = visible.map(w => {
+          const spanClass = w.span === 'full' ? 'span-full' : '';
+          const filterClass = w.darkFilter ? 'dark-calendar-iframe' : '';
+          let body = '';
+          if (w.type === 'iframe') {
+            body = `<div class="widget-body no-pad"><iframe src="${esc(w.url)}" class="widget-iframe ${filterClass}" style="height:${Number(w.height) || 320}px;" loading="lazy" title="${esc(w.title)}"></iframe></div>`;
+          } else if (w.type === 'link') {
+            body = `<div class="widget-body" style="display:flex; flex-direction:column; gap:10px;"><p class="widget-note-text">${esc(w.content || '')}</p>${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer" class="btn-accent" style="align-self:flex-start; padding:7px 14px; font-size:12px;">Open Link ↗</a>` : ''}</div>`;
+          } else {
+            body = `<div class="widget-body"><p class="widget-note-text">${esc(w.content || '')}</p></div>`;
+          }
+
+          return `
+            <article class="widget-card ${spanClass}">
+              <div class="widget-header">
+                <div class="widget-title"><span class="pulse-dot" style="width:7px; height:7px;"></span><span>${esc(w.title)}</span></div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  ${(w.type === 'iframe' && w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer" class="hw-btn hw-btn-sm">Open ↗</a>` : ''}
+                  <button type="button" class="hw-btn hw-btn-sm" data-edit-widget="${esc(w.id)}">Edit</button>
+                  <button type="button" class="hw-btn hw-btn-sm" data-hide-widget="${esc(w.id)}">Suppress</button>
+                  <button type="button" class="hw-btn hw-btn-sm btn-danger" data-del-widget="${esc(w.id)}">Delete</button>
+                </div>
+              </div>
+              ${body}
+            </article>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-edit-widget]').forEach(btn => btn.addEventListener('click', () => openWidgetModal(btn.dataset.editWidget)));
+        grid.querySelectorAll('[data-hide-widget]').forEach(btn => btn.addEventListener('click', () => {
+          state.widgets = state.widgets.map(w => w.id === btn.dataset.hideWidget ? { ...w, hidden: true } : w);
+          saveState();
+          renderWidgets();
+        }));
+        grid.querySelectorAll('[data-del-widget]').forEach(btn => btn.addEventListener('click', () => {
+          state.widgets = state.widgets.filter(w => w.id !== btn.dataset.delWidget);
+          saveState();
+          renderWidgets();
+          showToast('Widget deleted.');
+        }));
+      }
+
+      const bar = document.getElementById('suppressed-widgets-bar');
+      if (!hidden.length) bar.classList.add('hidden');
+      else {
+        bar.classList.remove('hidden');
+        bar.innerHTML = `<span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">Suppressed:</span>` +
+          hidden.map(w => `<button type="button" class="hw-btn hw-btn-sm" data-restore-widget="${esc(w.id)}">+ Restore ${esc(w.title)}</button>`).join('');
+        bar.querySelectorAll('[data-restore-widget]').forEach(btn => btn.addEventListener('click', () => {
+          state.widgets = state.widgets.map(w => w.id === btn.dataset.restoreWidget ? { ...w, hidden: false } : w);
+          saveState();
+          renderWidgets();
+        }));
+      }
+    }
+
+    document.getElementById('toggle-all-widgets-btn').addEventListener('click', () => {
+      state.widgetsSuppressed = !state.widgetsSuppressed;
+      saveState();
+      renderWidgets();
+    });
+
+    function openWidgetModal(editId = '') {
+      const w = editId ? state.widgets.find(x => x.id === editId) : null;
+      document.getElementById('widget-edit-id').value = w ? w.id : '';
+      document.getElementById('widget-modal-title').textContent = w ? 'Edit Widget' : 'Add Widget';
+      document.getElementById('widget-title').value = w ? w.title : '';
+      document.getElementById('widget-type').value = w ? w.type : 'iframe';
+      document.getElementById('widget-span').value = w ? (w.span || 'half') : 'half';
+      document.getElementById('widget-url').value = w ? (w.url || '') : '';
+      document.getElementById('widget-height').value = w ? (w.height || 360) : 360;
+      document.getElementById('widget-dark-filter').checked = Boolean(w && w.darkFilter);
+      document.getElementById('widget-content').value = w ? (w.content || '') : '';
+      openModal('widget-modal');
+    }
+
+    document.getElementById('open-add-widget-btn').addEventListener('click', () => openWidgetModal(''));
+    document.getElementById('widget-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('widget-edit-id').value;
+      const payload = {
+        id: editId || ('wg-' + Date.now()),
+        title: document.getElementById('widget-title').value.trim(),
+        type: document.getElementById('widget-type').value,
+        span: document.getElementById('widget-span').value,
+        url: document.getElementById('widget-url').value.trim(),
+        height: Number(document.getElementById('widget-height').value) || 360,
+        darkFilter: document.getElementById('widget-dark-filter').checked,
+        content: document.getElementById('widget-content').value,
+        hidden: false,
+      };
+      if (editId) state.widgets = state.widgets.map(w => w.id === editId ? payload : w);
+      else state.widgets.push(payload);
+      saveState();
+      renderWidgets();
+      closeModal('widget-modal');
+      showToast('Widget saved.');
+    });
+
+    /* =====================================================================
+       12. SYNC / JSON & THEME MODALS
+       ===================================================================== */
+    document.getElementById('open-sync-btn').addEventListener('click', () => {
+      document.getElementById('remote-json-url').value = state.remoteJsonUrl || localStorage.getItem(REMOTE_URL_KEY) || '';
+      document.getElementById('json-textarea').value = JSON.stringify(state, null, 2);
+      openModal('sync-modal');
+    });
+    document.getElementById('download-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'data.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded data.json.');
+    });
+    document.getElementById('copy-json-btn').addEventListener('click', () => {
+      const ta = document.getElementById('json-textarea');
+      ta.value = JSON.stringify(state, null, 2);
+      ta.select();
+      document.execCommand('copy');
+      showToast('JSON copied.');
+    });
+    function importJsonObj(obj) {
+      state = mergeState(obj);
+      saveState();
+      applyTheme(state.accentColor);
+      renderAll();
+      document.getElementById('json-textarea').value = JSON.stringify(state, null, 2);
+      showToast('JSON imported.');
+    }
+    document.getElementById('load-from-textarea-btn').addEventListener('click', () => {
+      try { importJsonObj(JSON.parse(document.getElementById('json-textarea').value)); }
+      catch { showToast('Invalid JSON.'); }
+    });
+    document.getElementById('upload-json-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { importJsonObj(JSON.parse(r.result)); }
+        catch { showToast('Invalid JSON file.'); }
+      };
+      r.readAsText(file);
+    });
+    document.getElementById('save-remote-url-btn').addEventListener('click', async () => {
+      const url = document.getElementById('remote-json-url').value.trim();
+      state.remoteJsonUrl = url;
+      if (url) localStorage.setItem(REMOTE_URL_KEY, url);
+      else localStorage.removeItem(REMOTE_URL_KEY);
+      saveState();
+      await autoLoadRemoteOrLocalJson();
+      showToast('Remote URL updated.');
+    });
+
+    document.getElementById('open-theme-btn').addEventListener('click', () => openModal('theme-modal'));
+    document.querySelectorAll('#swatch-row .swatch').forEach(sw => {
+      sw.addEventListener('click', () => { applyTheme(sw.dataset.color); saveState(); });
+    });
+    document.getElementById('custom-color-picker').addEventListener('input', e => { applyTheme(e.target.value); saveState(); });
+    document.getElementById('custom-color-hex').addEventListener('change', e => {
+      const v = e.target.value.trim();
+      applyTheme(v.startsWith('#') ? v : '#' + v); saveState();
+    });
+
+    /* =====================================================================
+       13. INIT
+       ===================================================================== */
+    function renderAll() {
+      renderCurrentWeek();
+      renderArchive();
+      renderClassrooms();
+      renderResources();
+      renderCarousel();
+      renderWidgets();
+      startCarouselTimer();
+    }
+
+    applyTheme(state.accentColor || '#2e8b57');
+    renderAll();
+    applyRoute(location.hash);
+    autoLoadRemoteOrLocalJson();
+  </script>
+</body>
+</html>
